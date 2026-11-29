@@ -97,7 +97,7 @@ describe("the page", () => {
     expect(screen.queryByTestId("mode-modal")).toBeNull();
   });
 
-  it("a lab already in Real shows MOCK until /api/info answers, then REAL with the Real line (live tools/list only)", async () => {
+  it("a lab already in Real shows no modal until /api/info answers, then REAL with the Real line (live tools/list only)", async () => {
     let release;
     const gate = new Promise((r) => { release = r; });
     mockFetch();
@@ -107,13 +107,23 @@ describe("the page", () => {
       return base(path, opts);
     };
     render(<App />);
-    expect((await screen.findByTestId("mode-modal")).getAttribute("data-mode")).toBe("mock");
+    await screen.findByTestId("top-menu");
+    expect(screen.queryByTestId("mode-modal")).toBeNull();
     release();
     await waitFor(() => expect(screen.getByTestId("mode-modal").getAttribute("data-mode")).toBe("real"));
     const modal = screen.getByTestId("mode-modal");
     expect(modal.textContent).toMatch(/REAL/);
     expect(modal.textContent).toMatch(/one live element is the gateway's tools\/list/);
     expect(modal.textContent).toMatch(/not Privilege and not a Cedar engine, and it decides nothing real/);
+    expect(modal.textContent).toMatch(/Mint panel still issues mock tokens/);
+  });
+
+  it("shows no modal when /api/info fails (the mode is not known)", async () => {
+    mockFetch({ fail: (path) => (path === "/api/info" ? "reject" : undefined) });
+    render(<App />);
+    await screen.findByTestId("top-menu");
+    await new Promise((r) => setTimeout(r, 50));
+    expect(screen.queryByTestId("mode-modal")).toBeNull();
   });
 
   it("switching Mock to Real after dismissing MOCK shows the REAL modal", async () => {

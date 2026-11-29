@@ -44,6 +44,7 @@ describe("Help", () => {
     const err = errors();
     stubFetch({ shelfUrl: null });
     render(<App />);
+    fireEvent.click(await screen.findByTestId("mode-modal-ok")); // the mode modal owns the keyboard while open: dismiss it first
     const menu = within(await screen.findByTestId("top-menu"));
     const help = menu.getByTestId("help-link");
     expect(help.tagName).toBe("BUTTON");
@@ -66,6 +67,7 @@ describe("Help", () => {
   it("is keyboard accessible: a real button that takes focus, a named dialog, and focus returns to it when the dialog closes", async () => {
     stubFetch({ shelfUrl: null });
     render(<App />);
+    fireEvent.click(await screen.findByTestId("mode-modal-ok")); // the mode modal owns the keyboard while open: dismiss it first
     const help = within(await screen.findByTestId("top-menu")).getByTestId("help-link");
     expect(help.tabIndex).toBeGreaterThanOrEqual(0);
     help.focus();
@@ -161,6 +163,7 @@ describe("Talk track", () => {
   it("Escape closes the talk track too", async () => {
     stubFetch({ shelfUrl: null });
     render(<App />);
+    fireEvent.click(await screen.findByTestId("mode-modal-ok")); // the mode modal owns the keyboard while open: dismiss it first
     fireEvent.click(within(await screen.findByTestId("top-menu")).getByTestId("talk-track-toggle"));
     await screen.findByTestId("talk-track-dialog");
     fireEvent.keyDown(document.body, { key: "Escape" });
