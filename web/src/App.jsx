@@ -20,7 +20,7 @@ const LAB_VERSION = typeof __LAB_VERSION__ === "string" ? __LAB_VERSION__ : null
 // The Real-or-mock modal (shared mode-modal) replaces the long simulation text. The Mock line keeps the pinned honesty sentences.
 const MODE_LINES = {
   mock: "The mock runs on this page are simulated: a mock PingFederate token mint and a mock policy door, in-process. The door is an evaluator of TWO claim-reading modes (exact array membership, substring search) over example group names; it is not Privilege, not a Cedar engine, and it decides nothing real.",
-  real: "The one live element is the gateway's tools/list (the wire trace). The claim verdict is still this lab's computation over the claims you paste, not Privilege and not a Cedar engine, and it decides nothing real. The Mint panel still issues mock tokens. Nothing else leaves this machine.",
+  real: "The one live element is the gateway's tools/list, with its session set-up and close (the wire trace). The claim verdict is still this lab's computation over the claims you paste, not Privilege and not a Cedar engine, and it decides nothing real. The Mint panel still issues mock tokens. Nothing else leaves this machine.",
 };
 
 // Presenter mode (rule 3): shows the line to say for the active scenario while presenting.
