@@ -118,6 +118,27 @@ describe("the page", () => {
     expect(modal.textContent).toMatch(/Mint panel still issues mock tokens/);
   });
 
+  it.each([["real"], ["mock"]])("a %s lab never shows the other mode's modal while /api/info is in flight", async (src) => {
+    mockFetch();
+    const base = global.fetch;
+    global.fetch = (path, opts) => (path === "/api/info" ? j({ source: src, realAvailable: true }) : base(path, opts));
+    const seen = [];
+    const note = (el) => { const m = el && el.getAttribute && el.getAttribute("data-mode"); if (m) seen.push(m); };
+    const scan = (n) => { if (n && n.nodeType === 1) { if (n.getAttribute("data-testid") === "mode-modal") note(n); n.querySelectorAll && n.querySelectorAll('[data-testid="mode-modal"]').forEach(note); } };
+    const obs = new MutationObserver((records) => {
+      for (const r of records) {
+        if (r.type === "attributes" && r.target.getAttribute("data-testid") === "mode-modal") { if (r.oldValue) seen.push(r.oldValue); note(r.target); }
+        r.addedNodes.forEach(scan);
+      }
+    });
+    obs.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["data-mode"], attributeOldValue: true });
+    render(<App />);
+    await waitFor(() => expect(screen.getByTestId("mode-modal").getAttribute("data-mode")).toBe(src));
+    await new Promise((r) => setTimeout(r, 50));
+    obs.disconnect();
+    expect([...new Set(seen)]).toEqual([src]);
+  });
+
   it("shows no modal when /api/info fails (the mode is not known)", async () => {
     mockFetch({ fail: (path) => (path === "/api/info" ? "reject" : undefined) });
     render(<App />);

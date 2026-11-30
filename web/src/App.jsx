@@ -34,6 +34,7 @@ export default function App() {
   const catalog = useApi("/api/catalog", [reloadKey]);
   const info = useApi("/api/info", [reloadKey]);
   const [source, setSource] = useState("mock");
+  const [sourceKnown, setSourceKnown] = useState(false);
   const [activeScenario, setActiveScenario] = useState(null);
   const [resetKey, setResetKey] = useState(0);
   const [speed, setSpeed] = useState(1);
@@ -70,7 +71,7 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    if (info.data) setSource(info.data.source);
+    if (info.data) { setSource(info.data.source); setSourceKnown(true); }
   }, [info.data]);
 
   const realOff = info.data ? info.data.realAvailable === false : false;
@@ -169,7 +170,7 @@ export default function App() {
         <SetupGuide guide={data && data.fix} />
         <IsIsNot panel={data && data.isIsNot} />
       </main>
-      <ModeModal mode={info.data ? (source === "real" ? "real" : "mock") : null} lines={MODE_LINES} storageKey="pfac-mode" />
+      <ModeModal mode={info.data && sourceKnown ? (source === "real" ? "real" : "mock") : null} lines={MODE_LINES} storageKey="pfac-mode" />
       <HelpDialog isOpen={helpOpen} onClose={() => setHelpOpen(false)} sections={HELP_SECTIONS} />
       <TalkTrackDialog isOpen={talkOpen} onClose={() => setTalkOpen(false)} talk={TALK_TRACK} />
       <footer className="app-footer">
